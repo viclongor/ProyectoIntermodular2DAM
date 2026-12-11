@@ -1,0 +1,33 @@
+### Listar todos los envíos
+GET http://localhost:8080/api/envios
+
+### Crear un repartidor
+POST http://localhost:8080/api/repartidores
+Content-Type: application/json
+
+{
+  "nombre": "Carlos García",
+  "email": "carlos@repartos.com",
+  "telefono": "600123456"
+}
+
+### Crear un envío
+POST http://localhost:8080/api/envios
+Content-Type: application/json
+
+{
+  "destinatario": "Juan Pérez",
+  "direccion": "Calle Mayor 12, Valencia",
+  "estado": "PENDIENTE",
+  "observaciones": "Entregar antes de las 18:00"
+}
+
+
+### Obtener un envío por ID
+GET http://localhost:8080/api/envios/1
+
+### Cambiar el estado de un envío
+PUT http://localhost:8080/api/envios/1/estado?estado=EN_CAMINO
+
+### Eliminar un envío
+DELETE http://localhost:8080/api/envios/1
