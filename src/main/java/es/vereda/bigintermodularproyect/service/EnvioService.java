@@ -8,6 +8,7 @@ import es.vereda.bigintermodularproyect.repository.RepartidorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +27,18 @@ public class EnvioService {
         return envioRepository.findById(id);
     }
 
+    public List<Envio> obtenerPorFecha(LocalDate fecha) {
+        return envioRepository.findByFechaEntrega(fecha);
+    }
+
+    public List<Envio> obtenerPorRepartidor(Long repartidorId) {
+        return envioRepository.findByRepartidorId(repartidorId);
+    }
+
+    public List<Envio> obtenerPorRepartidorYFecha(Long repartidorId, LocalDate fecha) {
+        return envioRepository.findByRepartidorIdAndFechaEntrega(repartidorId, fecha);
+    }
+
     public Envio crear(Envio envio) {
         envio.setId(null);
         return envioRepository.save(envio);
@@ -34,6 +47,16 @@ public class EnvioService {
     public Optional<Envio> actualizarEstado(Long id, String nuevoEstado) {
         return envioRepository.findById(id).map(envio -> {
             envio.setEstado(EstadoEnvio.valueOf(nuevoEstado.toUpperCase()));
+            return envioRepository.save(envio);
+        });
+    }
+
+    public Optional<Envio> reportarIncidencia(Long id, String observaciones) {
+        return envioRepository.findById(id).map(envio -> {
+            envio.setEstado(EstadoEnvio.INCIDENCIA);
+            if (observaciones != null && !observaciones.isBlank()) {
+                envio.setObservaciones(observaciones);
+            }
             return envioRepository.save(envio);
         });
     }

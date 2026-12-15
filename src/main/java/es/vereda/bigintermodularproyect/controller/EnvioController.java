@@ -3,14 +3,11 @@ package es.vereda.bigintermodularproyect.controller;
 import es.vereda.bigintermodularproyect.model.Envio;
 import es.vereda.bigintermodularproyect.service.EnvioService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -20,8 +17,18 @@ public class EnvioController {
     private final EnvioService envioService;
 
     @GetMapping
-    public List<Envio> obtenerTodos() {
+    public List<Envio> obtenerTodos(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha
+    ) {
+        if (fecha != null) {
+            return envioService.obtenerPorFecha(fecha);
+        }
         return envioService.obtenerTodos();
+    }
+
+    @GetMapping("/hoy")
+    public List<Envio> obtenerDeHoy() {
+        return envioService.obtenerPorFecha(LocalDate.now());
     }
 
     @GetMapping("/{id}")
@@ -45,6 +52,17 @@ public class EnvioController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
+
+    @PutMapping("/{id}/incidencia")
+    public ResponseEntity<Envio> reportarIncidencia(
+            @PathVariable Long id,
+            @RequestParam(required = false) String observaciones
+    ) {
+        return envioService.reportarIncidencia(id, observaciones)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @PutMapping("/{id}/asignar")
     public ResponseEntity<Envio> asignarRepartidor(
             @PathVariable Long id,
@@ -65,6 +83,4 @@ public class EnvioController {
                 ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();
     }
-
-
 }

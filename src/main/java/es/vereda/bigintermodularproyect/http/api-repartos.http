@@ -1,33 +1,63 @@
-### Listar todos los envíos
-GET http://localhost:8080/api/envios
-
-### Crear un repartidor
+### Crear un repartidor (con usuario y contraseña)
 POST http://localhost:8080/api/repartidores
 Content-Type: application/json
 
 {
   "nombre": "Carlos García",
+  "usuario": "carlos",
+  "contrasena": "1234",
   "email": "carlos@repartos.com",
   "telefono": "600123456"
 }
 
-### Crear un envío
+### Login de repartidor
+POST http://localhost:8080/api/repartidores/login
+Content-Type: application/json
+
+{
+  "usuario": "carlos",
+  "contrasena": "1234"
+}
+
+### Listar todos los envíos
+GET http://localhost:8080/api/envios
+
+### Crear un envío (con código de paquete y fecha)
 POST http://localhost:8080/api/envios
 Content-Type: application/json
 
 {
+  "codigoPaquete": "PKG-001",
   "destinatario": "Juan Pérez",
   "direccion": "Calle Mayor 12, Valencia",
+  "fechaEntrega": "2026-12-15",
   "estado": "PENDIENTE",
   "observaciones": "Entregar antes de las 18:00"
 }
 
+### Asignar un envío a un repartidor
+PUT http://localhost:8080/api/envios/1/asignar?repartidorId=1
+
+### Envíos de un repartidor
+GET http://localhost:8080/api/repartidores/1/envios
+
+### Envíos de un repartidor para una fecha concreta
+GET http://localhost:8080/api/repartidores/1/envios?fecha=2026-12-15
+
+### Envíos de hoy de un repartidor
+GET http://localhost:8080/api/repartidores/1/envios/hoy
+
+### Envíos de hoy (global)
+GET http://localhost:8080/api/envios/hoy
 
 ### Obtener un envío por ID
 GET http://localhost:8080/api/envios/1
 
-### Cambiar el estado de un envío
-PUT http://localhost:8080/api/envios/1/estado?estado=EN_CAMINO
+### Confirmar entrega (cambiar estado)
+PUT http://localhost:8080/api/envios/1/estado?estado=ENTREGADO
+
+### Reportar incidencia en un envío
+PUT http://localhost:8080/api/envios/1/incidencia?observaciones=Cliente%20ausente
 
 ### Eliminar un envío
 DELETE http://localhost:8080/api/envios/1

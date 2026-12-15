@@ -3,6 +3,8 @@ package es.vereda.bigintermodularproyect.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "envios")
 @Getter
@@ -16,11 +18,17 @@ public class Envio {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true)
+    private String codigoPaquete;
+
     @Column(nullable = false)
     private String destinatario;
 
     @Column(nullable = false)
     private String direccion;
+
+    @Column(nullable = false)
+    private LocalDate fechaEntrega;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

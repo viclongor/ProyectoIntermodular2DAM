@@ -1,5 +1,6 @@
 package es.vereda.bigintermodularproyect.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,6 +19,13 @@ public class Repartidor {
 
     @Column(nullable = false)
     private String nombre;
+
+    @Column(nullable = false, unique = true)
+    private String usuario;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @Column(nullable = false)
+    private String contrasena;
 
     @Column(nullable = false)
     private String email;
