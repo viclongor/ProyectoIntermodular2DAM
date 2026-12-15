@@ -39,8 +39,13 @@ public class EnvioService {
         return envioRepository.findByRepartidorIdAndFechaEntrega(repartidorId, fecha);
     }
 
-    public Envio crear(Envio envio) {
+    public Envio crear(Envio envio, Long repartidorId) {
         envio.setId(null);
+        if (repartidorId != null) {
+            Repartidor repartidor = repartidorRepository.findById(repartidorId)
+                    .orElseThrow(() -> new RuntimeException("Repartidor no encontrado"));
+            envio.setRepartidor(repartidor);
+        }
         return envioRepository.save(envio);
     }
 

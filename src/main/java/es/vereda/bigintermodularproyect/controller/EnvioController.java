@@ -1,5 +1,9 @@
 package es.vereda.bigintermodularproyect.controller;
 
+import es.vereda.bigintermodularproyect.dto.ApiError;
+import es.vereda.bigintermodularproyect.dto.DtoMapper;
+import es.vereda.bigintermodularproyect.dto.EnvioRequest;
+import es.vereda.bigintermodularproyect.dto.EnvioResponse;
 import es.vereda.bigintermodularproyect.model.Envio;
 import es.vereda.bigintermodularproyect.service.EnvioService;
 import lombok.RequiredArgsConstructor;
@@ -17,70 +21,86 @@ public class EnvioController {
     private final EnvioService envioService;
 
     @GetMapping
-    public List<Envio> obtenerTodos(
+    public List<EnvioResponse> obtenerTodos(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha
     ) {
         if (fecha != null) {
-            return envioService.obtenerPorFecha(fecha);
+            return DtoMapper.toEnvioResponses(envioService.obtenerPorFecha(fecha));
         }
-        return envioService.obtenerTodos();
+        return DtoMapper.toEnvioResponses(envioService.obtenerTodos());
     }
 
     @GetMapping("/hoy")
-    public List<Envio> obtenerDeHoy() {
-        return envioService.obtenerPorFecha(LocalDate.now());
+    public List<EnvioResponse> obtenerDeHoy() {
+        return DtoMapper.toEnvioResponses(envioService.obtenerPorFecha(LocalDate.now()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Envio> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<?> obtenerPorId(@PathVariable Long id) {
         return envioService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .<ResponseEntity<?>>map(e -> ResponseEntity.ok(DtoMapper.toResponse(e)))
+                .orElse(ResponseEntity.status(404).body(new ApiError("Envío no encontrado")));
     }
 
     @PostMapping
-    public Envio crear(@RequestBody Envio envio) {
-        return envioService.crear(envio);
+    public ResponseEntity<?> crear(@RequestBody EnvioRequest request) {
+        if (request.getCodigoPaquete() == null || request.getDestinatario() == null
+                || request.getDireccion() == null || request.getFechaEntrega() == null
+                || request.getEstado() == null) {
+            return ResponseEntity.badRequest().body(new ApiError("Faltan campos obligatorios del envío"));
+        }
+        try {
+            Envio envio = DtoMapper.toEntity(request);
+            Envio creado = envioService.crear(envio, request.getRepartidorId());
+            return ResponseEntity.ok(DtoMapper.toResponse(creado));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(new ApiError(e.getMessage()));
+        }
     }
 
     @PutMapping("/{id}/estado")
-    public ResponseEntity<Envio> actualizarEstado(
+    public ResponseEntity<?> actualizarEstado(
             @PathVariable Long id,
             @RequestParam String estado
     ) {
-        return envioService.actualizarEstado(id, estado)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            return envioService.actualizarEstado(id, estado)
+                    .<ResponseEntity<?>>map(e -> ResponseEntity.ok(DtoMapper.toResponse(e)))
+                    .orElse(ResponseEntity.status(404).body(new ApiError("Envío no encontrado")));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiError("Estado no válido. Valores permitidos: PENDIENTE, EN_CAMINO, ENTREGADO, INCIDENCIA"));
+        }
     }
 
     @PutMapping("/{id}/incidencia")
-    public ResponseEntity<Envio> reportarIncidencia(
+    public ResponseEntity<?> reportarIncidencia(
             @PathVariable Long id,
             @RequestParam(required = false) String observaciones
     ) {
         return envioService.reportarIncidencia(id, observaciones)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .<ResponseEntity<?>>map(e -> ResponseEntity.ok(DtoMapper.toResponse(e)))
+                .orElse(ResponseEntity.status(404).body(new ApiError("Envío no encontrado")));
     }
 
     @PutMapping("/{id}/asignar")
-    public ResponseEntity<Envio> asignarRepartidor(
+    public ResponseEntity<?> asignarRepartidor(
             @PathVariable Long id,
             @RequestParam Long repartidorId
     ) {
         try {
             return envioService.asignarRepartidor(id, repartidorId)
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
+                    .<ResponseEntity<?>>map(e -> ResponseEntity.ok(DtoMapper.toResponse(e)))
+                    .orElse(ResponseEntity.status(404).body(new ApiError("Envío no encontrado")));
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body(new ApiError(e.getMessage()));
         }
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        return envioService.eliminar(id)
-                ? ResponseEntity.noContent().build()
-                : ResponseEntity.notFound().build();
+    public ResponseEntity<?> eliminar(@PathVariable Long id) {
+        if (envioService.eliminar(id)) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.status(404).body(new ApiError("Envío no encontrado"));
     }
 }
